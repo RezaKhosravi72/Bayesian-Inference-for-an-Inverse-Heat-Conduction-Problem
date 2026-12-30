@@ -1,46 +1,22 @@
 # Bayesian inference for an inverse heat conduction problem
 
-One wall of a square plate has an unknown temperature. This project infers it from 100 noisy temperatures measured inside the
-plate, with the heat equation as the model and Bayes' rule for the uncertainty.
+One wall of a plate has an unknown temperature. This project finds it from 100 noisy temperatures measured inside the plate, and says how certain the answer is.
 
-![The problem](figures/0_setup.png)
+![Ten sensors near the wall against ninety further away](animations/near_and_far.gif)
 
-## The answer
-
-![The inferred wall temperature](figures/2_wall.png)
-
-The band is the 90 % band of the posterior. The red points are ten true wall temperatures that come with the data. They were not used in the fit.
+*Black: the sensors used so far. Right: the wall temperature that they give, with its 90 % band. The ten true values (red) were not used in the fit.*
 
 ## The model
 
-| Part | Choice |
-|---|---|
-| wall temperature | a sum of 15 Gaussian functions with unknown coefficients `alpha` |
-| physics | Laplace equation, solved with finite differences; it is linear, so the readings are `G alpha` + noise |
-| noise | normal, standard deviation 0.02, given with the data |
-| prior | normal, standard deviation 0.5 for each coefficient |
-| posterior | normal, in closed form; no sampling is needed |
+The wall temperature is a sum of 15 smooth bumps with unknown heights. The heat equation is linear, so the 100 readings are a matrix times these heights, plus normal noise. With a normal prior, the posterior is exact and needs no sampling.
 
 ## What it shows
 
-1. **Heat conduction smooths.** Fine detail on the wall fades before it reaches the sensors. The readings determine about six of the
-   fifteen combinations of the coefficients.
-2. **The prior decides the rest.** Another prior leaves the curve in place, but it changes the width of the band. The fit to the readings does not show this.
-3. **The place of a sensor counts more than the number of sensors.** The ten sensors nearest to the wall give almost the same uncertainty as all 100.
+1. **The plate hides the details.** Heat conduction smooths them out, so the readings determine only about six of the fifteen unknowns.
+2. **The prior decides the rest.** Another prior hardly moves the curve, but it changes the width of the band.
+3. **The place of a sensor counts more than the number.** The ten sensors nearest to the wall are almost as good as all 100.
 
-![Another prior changes the band, not the curve](figures/9_other_priors.png)
-
-## Checks
-
-| Check | Result |
-|---|---|
-| solver against an exact solution | largest error 0.0002 for a wall temperature of 1 |
-| 2000 made-up walls, fitted again | at each position, the true wall is in the 90 % band in 90 % of the tests |
-| every sensor held back once | 89 of 100 readings inside their 90 % interval |
-| ten true wall temperatures | 10 of 10 inside the 90 % band |
-| NUTS (PyMC) against the exact posterior | the same mean and band |
-
-The derivations, the other figures and the limits are in [`report/report.pdf`](report/report.pdf).
+The band was tested on 2000 made-up walls: at each position it holds the true wall in 90 % of the cases.
 
 ## Run it
 
@@ -48,23 +24,15 @@ The derivations, the other figures and the limits are in [`report/report.pdf`](r
 pip install -r requirements.txt
 python heat.py          # the whole analysis, about one second
 python plots.py         # the figures
-python check_nuts.py    # optional: the sampler test, about one minute
 ```
 
-`heat.ipynb` is the same code as `heat.py`, cell by cell, with the figures.
+`heat.ipynb` holds the same code with the figures. `check_nuts.py` compares the exact posterior with NUTS in PyMC.
 
-## Files
+## Read more
 
-| File | Content |
-|---|---|
-| `heat.py` | solver, posterior, checks, identifiability, prior, sensor positions |
-| `plots.py` | the figures, from the saved results |
-| `check_nuts.py` | the sampler test |
-| `heat.ipynb` | the notebook |
-| `data/measurements.npz` | positions and values of the readings, noise level, ten true wall temperatures |
-| `results/` | the saved results |
-| `figures/`, `report/` | figures with their sources, report |
+- [The report](report/report.pdf): derivations, checks and limits
+- [Version 2](https://github.com/RezaKhosravi72/inverse-heat-band-test): is the band still right when an assumption is wrong?
 
 The data come from a coding challenge on Bayesian inference.
 
-Author: Reza Khosravi. Tools: see [`TOOLS.md`](TOOLS.md).
+Author: Reza Khosravi. Tools: [TOOLS.md](TOOLS.md).
