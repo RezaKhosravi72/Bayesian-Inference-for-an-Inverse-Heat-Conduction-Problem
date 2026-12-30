@@ -1,0 +1,13 @@
+\documentclass[border=4pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}[node distance=1.0cm]
+\node[box] (a) {\textbf{coefficients}\\[2pt]$\alpha_1\dots\alpha_{15}$};
+\node[box,right=of a] (f) {\textbf{wall}\\[2pt]$f(y)=\sum_j\alpha_j\varphi_j(y)$};
+\node[box,right=of f] (u) {\textbf{plate}\\[2pt]$u(x,y)$};
+\node[box,right=of u] (m) {\textbf{100 readings}\\[2pt]$G\alpha+$ noise};
+\draw[arrow] (a) -- (f); \draw[arrow] (f) -- (u); \draw[arrow] (u) -- (m);
+\draw[arrow] ($(a.north)+(0,0.35)$) -- node[above,font=\small\bfseries,text=navy] {forward: solve the heat equation, one result for one wall} ($(m.north)+(0,0.35)$);
+\draw[arrow,red2] ($(m.south)-(0,0.35)$) -- node[below,font=\small\bfseries,text=red2,align=center] {inverse: Bayes' rule, a distribution over all walls that fit the readings} ($(a.south)-(0,0.35)$);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,143 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[top=1.7cm,bottom=1.7cm,left=2.0cm,right=2.0cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{graphicx,booktabs,amsmath,microtype,xcolor,titlesec,enumitem,caption}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figures/}}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{10pt}{3pt}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.5pt}
+\setlist{nosep,leftmargin=1.2em}
+\newcommand{\fig}[4]{\begin{center}\begin{minipage}{\textwidth}\centering\includegraphics[width=#2\textwidth]{#1}\captionof{figure}{#3}\label{#4}\end{minipage}\end{center}}
+\begin{document}
+
+{\Large\bfseries The temperature of a wall, inferred from sensors inside the plate}\\[2pt]
+{\small Reza Khosravi \textbullet{} December 2026 \textbullet{} code: \texttt{python heat.py}, figures: \texttt{python plots.py}}
+
+\vspace{2pt}
+\textbf{In brief.} One wall of a square plate has an unknown temperature. It is inferred from 100 noisy temperatures
+measured inside the plate, with the heat equation as the model and Bayes' rule for the uncertainty. The wall is
+found with a standard deviation of about 0.03 over most of its length, and of 0.10 at its two ends. All ten true values that come
+with the data lie inside the 90\,\% band. Heat conduction smooths, so the readings determine only about six of the
+fifteen unknown combinations. The rest is decided by the prior: another prior leaves the curve in place, but it changes the
+width of the band, and the fit to the readings does not show this.
+
+\section{The question}
+
+The plate is the unit square in dimensionless units. Three walls are kept at zero. The left wall, $x=0$, has an unknown
+temperature $f(y)$. In a steady state without heat sources the temperature $u(x,y)$ obeys the Laplace equation,
+\[\frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}=0,\qquad u(0,y)=f(y),\qquad u=0\ \text{on the other three walls}.\]
+A sensor grid of $10\times10$ positions gives one reading each, with a known noise of standard deviation $\sigma=0.02$. The nearest
+sensors are at $x\approx0.06$. Computing the plate from the wall is the forward problem. The question
+here is the inverse one: which walls agree with the readings, and how uncertain is the answer?
+
+\fig{0_setup}{0.56}{The problem. The wall on the left is unknown; the sensors are inside the plate.}{fig:setup}
+
+\section{The model}
+
+\textbf{The wall.} It is written as a sum of 15 Gaussian functions with centres $y_j$ spread evenly over the wall and a
+width $\ell=0.15$,
+\[f(y)=\sum_{j=1}^{15}\alpha_j\,\varphi_j(y),\qquad \varphi_j(y)=\exp\!\Bigl(-\frac{(y-y_j)^2}{2\ell^2}\Bigr).\]
+The unknowns are the 15 coefficients $\alpha_j$. The width $\ell$ sets how fine a detail the wall can have.
+
+\textbf{The physics.} The Laplace equation is linear. The plate of a sum of walls is therefore the sum of their plates
+(Fig.~\ref{fig:sum}). So the equation is solved 15 times, once for each function alone, with finite
+differences on a $40\times40$ grid. The 100 sensor values of solution $j$ are column $j$ of a matrix $G$, and for any coefficients
+the noise-free readings are $G\alpha$. A sensor shows a weighted mean of its surroundings, with a standard deviation of 0.03.
+
+\fig{12_superposition}{0.80}{The plate of three functions together is the sum of the three plates. This gives the matrix $G$.}{fig:sum}
+
+\textbf{Bayes' rule.} The readings and the prior are
+\[u=G\alpha+\varepsilon,\qquad \varepsilon\sim\mathcal N(0,\sigma^2I),\qquad \alpha\sim\mathcal N(0,\sigma_\alpha^2I),\qquad\sigma_\alpha=0.5.\]
+The prior lets the wall take values of about $\pm1$, more than the readings suggest. A normal prior and a normal error with a
+linear model give a normal posterior in closed form:
+\[\Sigma=\Bigl(\frac{G^{\mathsf T}G}{\sigma^2}+\frac{I}{\sigma_\alpha^2}\Bigr)^{-1},\qquad \mu=\Sigma\,\frac{G^{\mathsf T}u}{\sigma^2}.\]
+The two terms in the bracket are the information from the readings and from the prior; they add. No sampling is needed. The
+wall at $y$ has the mean $\varphi(y)^{\mathsf T}\mu$ and the variance $\varphi(y)^{\mathsf T}\Sigma\,\varphi(y)$.
+
+\section{The result}
+
+\fig{2_wall}{0.62}{The inferred wall temperature. The ten true values that come with the data were not used in the fit.}{fig:wall}
+
+The wall is warm in its lower part and near zero at the top (Fig.~\ref{fig:wall}). The typical residual is 1.08 times the
+noise. About 0.97 is expected, since the fit uses six of the 100 readings' degrees of freedom. So the residuals are a little large, but compatible with the stated noise
+($\chi^2=116$ for 94 degrees of freedom, $p=0.06$). The band is narrow inside and widens at the two ends: the
+neighbouring walls are at zero there and pull the plate to zero, so a sensor near a corner says little about the wall.
+
+\section{Checks}
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+Check & What it tests & Result\\\midrule
+exact solution, $f=\sin\pi y$ & the solver & largest error 0.0002 for a wall of height 1\\
+grid twice as fine & the solver, on the real data & the wall moves by at most 0.0014\\
+2000 made-up walls & the inference and its band & at each $y$, wall inside the 90\,\% band in 90\,\% of the tests\\
+every sensor held back once & the prediction & 89 of 100 readings inside their 90\,\% interval\\
+ten true wall values & the answer & 10 of 10 inside the 90\,\% band\\
+NUTS sampler (PyMC), 4 chains & the sampler, against the exact answer & same band; $\hat R<1.003$, no divergences\\\bottomrule
+\end{tabular}
+\end{center}
+The band holds point by point. The whole curve lies inside it at once in only about a third of the cases.
+
+
+The made-up walls are drawn from the prior, and the noise from the assumed error. This test therefore shows that the
+calculation is right, not that the prior is right. The ten true values lie close together in three groups, so they are fewer than ten
+independent tests. The last check runs the other way round: here the exact answer is known, and the sampler is tested against it.
+
+\section{What the readings can determine}
+
+A wall pattern $\sin n\pi y$ reaches the depth $x$ with the factor $\sinh\bigl(n\pi(1-x)\bigr)/\sinh(n\pi)\approx e^{-n\pi x}$.
+The finer the pattern, the faster it fades (Fig.~\ref{fig:decay}). Fine detail on the wall is therefore weak at the
+sensors, and most of it is lost in the noise.
+
+\fig{13_decay}{0.54}{How much of a wall pattern is left at the distance $x$ from the wall.}{fig:decay}
+
+The singular value decomposition of $G$ makes this exact. It gives 15 independent combinations of the
+coefficients, each with a strength $s_i$ at the sensors. The readings reduce the variance of combination $i$ by the factor
+\[\frac{\text{posterior variance}}{\text{prior variance}}=\frac{1}{1+\sigma_\alpha^2s_i^2/\sigma^2}.\]
+Five combinations are fixed by the readings, two partly, and eight are left almost as the prior had them (Fig.~\ref{fig:ident}).
+In total the readings determine about 6.2 of the 15. As a consequence each single coefficient stays uncertain, with a standard deviation of
+about 0.39 against 0.5 before the data, while the wall itself is known well. The undetermined combinations are
+those that hardly change the wall between its ends. Not every parameter must be identifiable for the prediction to be.
+
+\fig{5_identifiability}{0.56}{What the readings leave of the prior variance, for each combination of the coefficients.}{fig:ident}
+
+\section{What the prior decides}
+
+The analysis was repeated with prior standard deviations of 0.25, 1 and 2. The curve moves by less than 0.01 between
+$y=0.1$ and $0.9$, and the residuals stay the same. The band does change (Fig.~\ref{fig:prior}): the prior sets the size of the patterns that
+the readings determine only partly. With the narrowest prior 3 of the 10 true values lie outside
+the band. They are neighbours, at $y\approx0.79$, so this is one miss: a hint that the band is too narrow, not a proof. The residuals cannot decide, since they are the same for all
+four priors. The marginal likelihood $p(u)$ can compare the priors. It prefers the narrow one, 0.25 over 0.5 by a factor of about 25, although the true values speak against it. So the width of the band rests on a judgement.
+
+\fig{9_other_priors}{0.80}{Left: the wall for four prior widths. Right: the half width of its 90\,\% band.}{fig:prior}
+
+The prior treats the coefficients as independent. It limits the size of the wall temperature; the smoothness comes from the
+width $\ell$ of the functions and from their overlap.
+
+\section{Where to measure}
+
+The posterior covariance does not contain the readings, only the positions of the sensors. An arrangement can therefore be judged before
+anything is measured. Ten sensors in one column determine about six combinations next to the wall and one at the far side
+(Fig.~\ref{fig:design}). In the present data the ten sensors nearest to the wall give it with a standard deviation of 0.031.
+All 100 sensors together give 0.029.
+
+\fig{10_design}{0.52}{Number of combinations that ten sensors in one column determine, against their distance from the wall.}{fig:design}
+
+\section{Limits}
+
+\begin{itemize}
+\item The noise level is given and taken as exact, normal and independent from sensor to sensor.
+\item The other three walls are taken as exactly zero, and the plate as uniform and steady. An error there would go into $f(y)$ unseen.
+\item The width $\ell$ is fixed. A wall with finer detail could not be represented, and the band would not warn of it.
+\item The closed form needs a linear model and normal distributions. If the conductivity varied over the plate in an unknown way, the model
+would not be linear in the unknowns, and the posterior would have to be sampled. A constant conductivity is different. It cancels in the steady state, so these readings cannot determine it.
+\end{itemize}
+
+\section*{References}
+{\small
+[1] J. Kaipio, E. Somersalo: \emph{Statistical and Computational Inverse Problems}. Springer, 2005.\\{}
+[2] A. M. Stuart: Inverse problems: a Bayesian perspective. \emph{Acta Numerica} 19 (2010), 451--559.}
+\end{document}
