@@ -1,0 +1,49 @@
+% The layout of the article: two columns, black text, figures inside the column.
+\documentclass[10pt,a4paper,twocolumn]{scrartcl}
+\usepackage[top=1.6cm,bottom=1.8cm,left=1.6cm,right=1.6cm,footskip=0.8cm]{geometry}
+\setlength{\columnsep}{0.7cm}
+\usepackage[british]{babel}
+\usepackage{newtxtext,amsmath,newtxmath}
+\usepackage{needspace,etoolbox,graphicx,booktabs,microtype,titlesec,enumitem,caption,tabularx,array,ragged2e}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figures/pdf/}}
+
+\setkomafont{disposition}{\normalfont\bfseries}
+\titleformat{\section}{\normalfont\large\bfseries\raggedright}{\thesection}{0.6em}{}
+\pretocmd{\section}{\needspace{5\baselineskip}}{}{}
+\titlespacing*{\section}{0pt}{12pt plus 3pt minus 2pt}{4pt}
+
+\setlength{\parindent}{1.1em}\setlength{\parskip}{0pt plus 0.5pt}
+\setlist{nosep,leftmargin=1.3em,topsep=3pt,itemsep=3pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\setlength{\abovedisplayskip}{6pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{6pt plus 1pt minus 1pt}
+
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=5pt}
+\captionsetup[table]{position=top,skip=4pt}
+\setlength{\textfloatsep}{12pt plus 3pt}\setlength{\floatsep}{11pt plus 3pt}\setlength{\intextsep}{10pt plus 3pt}
+\setlength{\dbltextfloatsep}{12pt plus 3pt}
+\renewcommand{\topfraction}{.95}\renewcommand{\bottomfraction}{.9}\renewcommand{\textfraction}{.04}\renewcommand{\floatpagefraction}{.8}
+\renewcommand{\dbltopfraction}{.95}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{5}\setcounter{dbltopnumber}{2}
+\renewcommand{\arraystretch}{1.15}
+
+% the head of the article: title, date, abstract
+\newcommand{\articletitle}[3]{\twocolumn[{%
+  \begin{minipage}{\textwidth}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}\centering
+  \vspace*{4pt}
+  {\LARGE\bfseries #1\par}\vspace{9pt}
+  {\normalsize Reza Khosravi\par}\vspace{3pt}
+  {\small #2\par}\vspace{10pt}
+  \hrule height 0.5pt\vspace{7pt}
+  \parbox{\textwidth}{\small\textbf{Abstract.} #3}\par\vspace{7pt}
+  \hrule height 0.5pt
+  \end{minipage}\vspace{14pt}}]}
+
+% a figure in one column, and a figure over both columns: file, caption, label
+\newcommand{\colfig}[3]{\begin{figure}[!htb]\centering\includegraphics[width=\columnwidth]{#1}\caption{#2}\label{#3}\end{figure}}
+\newcommand{\widefig}[3]{\begin{figure*}[t]\centering\includegraphics[width=0.94\textwidth]{#1}\caption{#2}\label{#3}\end{figure*}}
+
+\newenvironment{references}{\section*{References}\footnotesize\raggedright
+  \begin{enumerate}[label={[\arabic*]},leftmargin=2em]}{\end{enumerate}}
+\newcommand{\T}{^{\mathsf T}}

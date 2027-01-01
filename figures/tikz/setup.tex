@@ -1,21 +1,21 @@
-\documentclass[border=4pt]{standalone}
+\documentclass[border=2pt]{standalone}
 \input{style}
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
-% the plate
-\shade[left color=gold!55,right color=pale] (0,0) rectangle (4.6,4.6);
-\draw[grey2,line width=1.2pt] (0,0) -- (4.6,0) -- (4.6,4.6) -- (0,4.6);
-\draw[red2,line width=3.4pt] (0,0) -- (0,4.6);
-\foreach \i in {0,...,9} \foreach \j in {0,...,9} \fill[navy] ({4.6*(0.0625+0.09722*\i)},{4.6*(0.0625+0.09722*\j)}) circle (1.5pt);
-\node[note,anchor=south] at (2.3,4.65) {$u=0$}; \node[note,anchor=north] at (2.3,-0.05) {$u=0$}; \node[note,anchor=west] at (4.65,2.3) {$u=0$};
-% the unknown wall profile
-\draw[red2,line width=1.4pt,domain=0:4.6,samples=60,smooth,variable=\y] plot ({-0.45-1.0*(0.75*exp(-(\y-1.0)^2/0.9)+0.55*exp(-(\y-2.7)^2/0.8))},{\y});
-\draw[red2!40] (-0.45,0) -- (-0.45,4.6);
-\node[red2,font=\small\bfseries,align=center,anchor=east] at (-1.75,2.3) {unknown wall\\temperature $f(y)$};
-\node[navy,font=\small\bfseries,align=left,anchor=west] at (5.9,3.55) {100 sensors};
-\node[note,anchor=west,align=left] at (5.9,3.0) {each shows the temperature\\at its place, plus noise};
-\draw[navy,line width=0.6pt] (5.85,3.5) -- (4.40,3.42);
-\node[navy,font=\small\bfseries,anchor=west] at (5.9,1.75) {inside the plate};
-\node[anchor=west] at (5.9,1.15) {$\dfrac{\partial^2u}{\partial x^2}+\dfrac{\partial^2u}{\partial y^2}=0$};
+% the plate: warm at the left wall, cold at the others
+\shade[left color=gold!55,right color=pale] (0,0) rectangle (4,4);
+\draw[grey2,line width=0.9pt] (0,0) rectangle (4,4);
+\draw[red2,line width=3.5pt] (0,0) -- (0,4);
+\foreach \i in {0,...,9} \foreach \j in {0,...,9} \fill[navy] ({0.25+0.39*\i},{0.25+0.39*\j}) circle (1.3pt);
+% the unknown temperature of the wall
+\draw[red2,line width=1pt,domain=0:4,samples=60,smooth,variable=\t] plot ({-0.85+0.25*sin(95*\t)-0.12*sin(210*\t)},{\t});
+\node[text=red2,font=\small\bfseries,align=right,anchor=east] at (-1.3,2) {unknown\\temperature\\$f(y)$};
+% the other walls, and the labels inside and beside the plate
+\node[font=\small,anchor=south] at (2,4.05) {$u=0$};
+\node[font=\small,anchor=north] at (2,-0.05) {$u=0$};
+\node[font=\small,anchor=west] at (4.05,2) {$u=0$};
+\draw[navy,line width=0.7pt] (3.80,3.37) -- (4.45,3.37);
+\node[font=\small\bfseries,text=navy,anchor=west,align=left] at (4.45,3.37) {100\\sensors};
+\node[font=\small,anchor=north west] at (-0.15,-0.05) {$x=0$};
 \end{tikzpicture}
 \end{document}

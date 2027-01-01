@@ -1,38 +1,41 @@
 # Bayesian inference for an inverse heat conduction problem
 
-One wall of a plate has an unknown temperature. This project finds it from 100 noisy temperatures measured inside the plate, and says how certain the answer is.
+**One wall of a plate has an unknown temperature. I infer it from 100 noisy temperatures measured inside the plate, together with its uncertainty.**
 
-![Ten sensors near the wall against ninety further away](animations/near_and_far.gif)
+![The 100 measurements in the plate, and the inferred temperature of the wall](figures/overview.png)
 
-*Black: the sensors used so far. Right: the wall temperature that they give, with its 90 % band. The ten true values (red) were not used in the fit.*
+*Left: the measurements, and the wall whose temperature is unknown. Right: the inferred temperature along this wall. The red points are true values that were not used in the fit.*
 
-## The model
+## Problem
 
-The wall temperature is a sum of 15 smooth bumps with unknown heights. The heat equation is linear, so the 100 readings are a matrix times these heights, plus normal noise. With a normal prior, the posterior is exact and needs no sampling.
+The plate is in a steady state, and three of its walls are kept at zero. Computing the inside from the wall is easy. Here the question is reversed: which wall temperature explains the measurements?
 
-## What it shows
+Heat conduction smooths out fine detail, so several walls can explain the same measurements. The answer therefore needs an uncertainty.
 
-1. **The plate hides the details.** Heat conduction smooths them out, so the readings determine only about six of the fifteen unknowns.
-2. **The prior decides the rest.** Another prior hardly moves the curve, but it changes the width of the band.
-3. **The place of a sensor counts more than the number.** The ten sensors nearest to the wall are almost as good as all 100.
+## Method
 
-The band was tested on 2000 made-up walls: at each position it holds the true wall in 90 % of the cases.
+1. **Describe the wall.** Its temperature is a sum of 15 Gaussian functions with unknown coefficients $\alpha$.
+2. **Link it to the sensors.** The heat equation is linear, so the measurements are $u = G\alpha + \varepsilon$. Each column of $G$ comes from one solution of the equation, and $\varepsilon$ is the noise.
+3. **Apply Bayes' rule.** With normal noise and a normal prior, the posterior has a closed form. No sampling is needed.
 
-## Run it
+## Results
+
+- All ten true values lie inside the 90 % band.
+- The measurements determine only about six of the fifteen unknowns. The prior decides the rest.
+- The ten sensors nearest to the wall are almost as informative as all 100.
+
+## Run
 
 ```bash
 pip install -r requirements.txt
-python heat.py          # the whole analysis, about one second
-python plots.py         # the figures
+python heat.py      # the analysis, about one second
+python plots.py     # the figures
 ```
-
-`heat.ipynb` holds the same code with the figures. `check_nuts.py` compares the exact posterior with NUTS in PyMC.
 
 ## Read more
 
-- [The report](report/report.pdf): derivations, checks and limits
-- [Version 2](https://github.com/RezaKhosravi72/inverse-heat-band-test): is the band still right when an assumption is wrong?
+- [Report](report/report.pdf) (3 pages): the derivation, the tests and the limitations
+- [Notebook](heat.ipynb): the same analysis, step by step
+- [Second project](https://github.com/RezaKhosravi72/inverse-heat-band-test): what happens to the band when an assumption is wrong?
 
-The data come from a coding challenge on Bayesian inference.
-
-Author: Reza Khosravi. Tools: [TOOLS.md](TOOLS.md).
+The data come from a coding challenge on Bayesian inference. Author: Reza Khosravi. [Statement of tools](TOOLS.md).
